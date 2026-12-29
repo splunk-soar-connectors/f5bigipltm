@@ -60,7 +60,12 @@ class F5BigipLtmConnector(BaseConnector):
         if 200 <= response.status_code < 399:
             return RetVal(phantom.APP_SUCCESS, {})
 
-        return RetVal(action_result.set_status(phantom.APP_ERROR, "Empty response and no information in the header"), None)
+        return RetVal(
+            action_result.set_status(
+                phantom.APP_ERROR, "Empty response and no information in the header"
+            ),
+            None,
+        )
 
     def _process_html_response(self, response, action_result):
         # An html response, treat it like an error
@@ -81,9 +86,7 @@ class F5BigipLtmConnector(BaseConnector):
         except:
             error_text = "Cannot parse error details"
 
-        message = (
-            f"Status Code: {status_code}. Data from server:\n{self._handle_py_ver_compat_for_input_str(self._python_version, error_text)}\n"
-        )
+        message = f"Status Code: {status_code}. Data from server:\n{self._handle_py_ver_compat_for_input_str(self._python_version, error_text)}\n"
 
         try:
             message = message.replace("{", "{{").replace("}", "}}")
@@ -97,7 +100,12 @@ class F5BigipLtmConnector(BaseConnector):
         try:
             resp_json = r.json()
         except Exception as e:
-            return RetVal(action_result.set_status(phantom.APP_ERROR, f"Unable to parse JSON response. Error: {e!s}"), None)
+            return RetVal(
+                action_result.set_status(
+                    phantom.APP_ERROR, f"Unable to parse JSON response. Error: {e!s}"
+                ),
+                None,
+            )
 
         # Please specify the status codes here
         if 200 <= r.status_code < 399:
@@ -106,7 +114,9 @@ class F5BigipLtmConnector(BaseConnector):
         try:
             if resp_json and (resp_json.get("code") or resp_json.get("message")):
                 if resp_json.get("message"):
-                    error_msg = self._handle_py_ver_compat_for_input_str(self._python_version, resp_json.get("message"))
+                    error_msg = self._handle_py_ver_compat_for_input_str(
+                        self._python_version, resp_json.get("message")
+                    )
                 else:
                     error_msg = "Unable to find 'message' key in the JSON error response"
                 message = "Error occurred while making the request. Status Code: {}. Response Code: {}. Message from server: {}".format(
@@ -119,8 +129,12 @@ class F5BigipLtmConnector(BaseConnector):
                 except:
                     error_msg = r.text.encode("utf-8").replace("{", "{{").replace("}", "}}")
 
-                error_msg = self._handle_py_ver_compat_for_input_str(self._python_version, error_msg)
-                message = f"Error from server. Status Code: {r.status_code} Data from server: {error_msg}"
+                error_msg = self._handle_py_ver_compat_for_input_str(
+                    self._python_version, error_msg
+                )
+                message = (
+                    f"Error from server. Status Code: {r.status_code} Data from server: {error_msg}"
+                )
         except Exception as e:
             _, error_message = self._get_error_message_from_exception(e)
             message = (
@@ -142,7 +156,9 @@ class F5BigipLtmConnector(BaseConnector):
         # Process a json response
         if "json" in r.headers.get("Content-Type", ""):
             if not r.text:
-                self.debug_print("Processing the JSON Content-Type response with 'process_empty_response' due to empty 'r.text' value")
+                self.debug_print(
+                    "Processing the JSON Content-Type response with 'process_empty_response' due to empty 'r.text' value"
+                )
                 return self._process_empty_response(r, action_result)
             else:
                 return self._process_json_response(r, action_result)
@@ -187,7 +203,9 @@ class F5BigipLtmConnector(BaseConnector):
         """
 
         error_code = "Error code unavailable"
-        error_msg = "Unknown error occurred. Please check the asset configuration and|or action parameters."
+        error_msg = (
+            "Unknown error occurred. Please check the asset configuration and|or action parameters."
+        )
         try:
             if e.args:
                 if len(e.args) > 1:
@@ -215,7 +233,9 @@ class F5BigipLtmConnector(BaseConnector):
         try:
             request_func = getattr(requests, method)
         except AttributeError:
-            return RetVal(action_result.set_status(phantom.APP_ERROR, f"Invalid method: {method}"), resp_json)
+            return RetVal(
+                action_result.set_status(phantom.APP_ERROR, f"Invalid method: {method}"), resp_json
+            )
 
         # Create a URL to connect to
         try:
@@ -231,7 +251,13 @@ class F5BigipLtmConnector(BaseConnector):
             )
 
         try:
-            r = request_func(url, auth=self._auth, verify=config.get("verify_server_cert", True), data=data, **kwargs)
+            r = request_func(
+                url,
+                auth=self._auth,
+                verify=config.get("verify_server_cert", True),
+                data=data,
+                **kwargs,
+            )
         except Exception as e:
             error_code, error_message = self._get_error_message_from_exception(e)
             return RetVal(
@@ -251,7 +277,9 @@ class F5BigipLtmConnector(BaseConnector):
 
         self.save_progress("Querying info about F5 BIG-IP LTM instance to test connectivity")
 
-        ret_val, response = self._make_rest_call("/mgmt/tm/ltm", action_result, params=None, headers=None)
+        ret_val, response = self._make_rest_call(
+            "/mgmt/tm/ltm", action_result, params=None, headers=None
+        )
 
         if phantom.is_fail(ret_val):
             self.save_progress("Test Connectivity Failed")
@@ -266,24 +294,36 @@ class F5BigipLtmConnector(BaseConnector):
 
         action_result = self.add_action_result(ActionResult(dict(param)))
 
-        pool_name = self._handle_py_ver_compat_for_input_str(self._python_version, param["pool_name"])
-        node_name = self._handle_py_ver_compat_for_input_str(self._python_version, param["node_name"])
+        pool_name = self._handle_py_ver_compat_for_input_str(
+            self._python_version, param["pool_name"]
+        )
+        node_name = self._handle_py_ver_compat_for_input_str(
+            self._python_version, param["node_name"]
+        )
         port = param["port"]
 
         try:
             int(port)
         except:
-            return action_result.set_status(phantom.APP_ERROR, "Please enter a valid integer in 'port' parameter")
+            return action_result.set_status(
+                phantom.APP_ERROR, "Please enter a valid integer in 'port' parameter"
+            )
 
         if not 0 <= int(port) <= 65535:
-            return action_result.set_status(phantom.APP_ERROR, "Please enter the port in range of 0 to 65535")
+            return action_result.set_status(
+                phantom.APP_ERROR, "Please enter the port in range of 0 to 65535"
+            )
 
         # make rest call
-        paths = self._quote_path_components(action_result, pool=pool_name, node=node_name, port=port)
+        paths = self._quote_path_components(
+            action_result, pool=pool_name, node=node_name, port=port
+        )
         if paths is None:
             return action_result.get_status()
         ret_val, response = self._make_rest_call(
-            f"/mgmt/tm/ltm/pool/{paths['pool']}/members/{paths['node']}:{paths['port']}", action_result, method="delete"
+            f"/mgmt/tm/ltm/pool/{paths['pool']}/members/{paths['node']}:{paths['port']}",
+            action_result,
+            method="delete",
         )
 
         if phantom.is_fail(ret_val):
@@ -302,20 +342,34 @@ class F5BigipLtmConnector(BaseConnector):
         self.save_progress(f"In action handler for: {self.get_action_identifier()}")
 
         action_result = self.add_action_result(ActionResult(dict(param)))
-        node_name = self._handle_py_ver_compat_for_input_str(self._python_version, param["node_name"]).replace("\\", "\\\\").replace('"', '\\"')
+        node_name = (
+            self._handle_py_ver_compat_for_input_str(self._python_version, param["node_name"])
+            .replace("\\", "\\\\")
+            .replace('"', '\\"')
+        )
         port = param["port"]
         partition_name = (
-            self._handle_py_ver_compat_for_input_str(self._python_version, param["partition_name"]).replace("\\", "\\\\").replace('"', '\\"')
+            self._handle_py_ver_compat_for_input_str(self._python_version, param["partition_name"])
+            .replace("\\", "\\\\")
+            .replace('"', '\\"')
         )
-        pool_name = self._handle_py_ver_compat_for_input_str(self._python_version, param["pool_name"]).replace("\\", "\\\\").replace('"', '\\"')
+        pool_name = (
+            self._handle_py_ver_compat_for_input_str(self._python_version, param["pool_name"])
+            .replace("\\", "\\\\")
+            .replace('"', '\\"')
+        )
 
         try:
             int(port)
         except:
-            return action_result.set_status(phantom.APP_ERROR, "Please enter a valid integer in 'port' parameter")
+            return action_result.set_status(
+                phantom.APP_ERROR, "Please enter a valid integer in 'port' parameter"
+            )
 
         if not 0 <= int(port) <= 65535:
-            return action_result.set_status(phantom.APP_ERROR, "Please enter the port in range of 0 to 65535")
+            return action_result.set_status(
+                phantom.APP_ERROR, "Please enter the port in range of 0 to 65535"
+            )
 
         json_str = f'{{"name": "/{partition_name}/{node_name}:{port}"}}'
 
@@ -323,7 +377,12 @@ class F5BigipLtmConnector(BaseConnector):
         paths = self._quote_path_components(action_result, pool=pool_name)
         if paths is None:
             return action_result.get_status()
-        ret_val, response = self._make_rest_call(f"/mgmt/tm/ltm/pool/{paths['pool']}/members", action_result, method="post", data=json_str)
+        ret_val, response = self._make_rest_call(
+            f"/mgmt/tm/ltm/pool/{paths['pool']}/members",
+            action_result,
+            method="post",
+            data=json_str,
+        )
 
         if phantom.is_fail(ret_val):
             return action_result.get_status()
@@ -344,7 +403,9 @@ class F5BigipLtmConnector(BaseConnector):
         :return: status (success/failure)
         """
 
-        ip_address_input = UnicodeDammit(input_ip_address).unicode_markup.encode("UTF-8").decode("UTF-8")
+        ip_address_input = (
+            UnicodeDammit(input_ip_address).unicode_markup.encode("UTF-8").decode("UTF-8")
+        )
 
         try:
             ipaddress.ip_address(ip_address_input)
@@ -356,7 +417,11 @@ class F5BigipLtmConnector(BaseConnector):
     def _paginator(self, endpoint, action_result, payload=None, limit=None):
         items_list = list()
         f5_default_limit = 100
-        max_pages = min(100, max(1, (int(limit) + f5_default_limit - 1) // f5_default_limit)) if limit else 100
+        max_pages = (
+            min(100, max(1, (int(limit) + f5_default_limit - 1) // f5_default_limit))
+            if limit
+            else 100
+        )
         page_count = 0
 
         if not payload:
@@ -381,7 +446,9 @@ class F5BigipLtmConnector(BaseConnector):
                 break
 
             if page_count >= max_pages:
-                action_result.set_status(phantom.APP_ERROR, f"Pagination exceeded the safety limit of {max_pages} pages")
+                action_result.set_status(
+                    phantom.APP_ERROR, f"Pagination exceeded the safety limit of {max_pages} pages"
+                )
                 return None
 
             payload["$skip"] = payload["$skip"] + f5_default_limit
@@ -393,16 +460,24 @@ class F5BigipLtmConnector(BaseConnector):
 
         action_result = self.add_action_result(ActionResult(dict(param)))
 
-        node = self._handle_py_ver_compat_for_input_str(self._python_version, param["node_name"]).replace("\\", "\\\\").replace('"', '\\"')
+        node = (
+            self._handle_py_ver_compat_for_input_str(self._python_version, param["node_name"])
+            .replace("\\", "\\\\")
+            .replace('"', '\\"')
+        )
         partition = (
-            self._handle_py_ver_compat_for_input_str(self._python_version, param["partition_name"]).replace("\\", "\\\\").replace('"', '\\"')
+            self._handle_py_ver_compat_for_input_str(self._python_version, param["partition_name"])
+            .replace("\\", "\\\\")
+            .replace('"', '\\"')
         )
         address = param["ip_address"]
 
         json_str = f'{{"name": "{node}", "partition": "{partition}", "address": "{address}"}}'
 
         # make rest call
-        ret_val, response = self._make_rest_call("/mgmt/tm/ltm/node", action_result, method="post", data=json_str)
+        ret_val, response = self._make_rest_call(
+            "/mgmt/tm/ltm/node", action_result, method="post", data=json_str
+        )
 
         if phantom.is_fail(ret_val):
             return action_result.get_status()
@@ -419,12 +494,16 @@ class F5BigipLtmConnector(BaseConnector):
 
         action_result = self.add_action_result(ActionResult(dict(param)))
 
-        node_name = self._handle_py_ver_compat_for_input_str(self._python_version, param["node_name"])
+        node_name = self._handle_py_ver_compat_for_input_str(
+            self._python_version, param["node_name"]
+        )
         # make rest call
         paths = self._quote_path_components(action_result, node=node_name)
         if paths is None:
             return action_result.get_status()
-        ret_val, response = self._make_rest_call(f"/mgmt/tm/ltm/node/{paths['node']}", action_result, method="delete")
+        ret_val, response = self._make_rest_call(
+            f"/mgmt/tm/ltm/node/{paths['node']}", action_result, method="delete"
+        )
 
         if phantom.is_fail(ret_val):
             return action_result.get_status()
@@ -441,7 +520,9 @@ class F5BigipLtmConnector(BaseConnector):
 
         action_result = self.add_action_result(ActionResult(dict(param)))
 
-        node_name = self._handle_py_ver_compat_for_input_str(self._python_version, param["node_name"])
+        node_name = self._handle_py_ver_compat_for_input_str(
+            self._python_version, param["node_name"]
+        )
         param["session"] = "user-disabled"
         paths = self._quote_path_components(action_result, node=node_name)
         if paths is None:
@@ -450,7 +531,9 @@ class F5BigipLtmConnector(BaseConnector):
         disabled_state = {"session": "user-disabled", "state": "user-down"}
 
         # make rest call
-        ret_val, response = self._make_rest_call(endpoint, action_result, method="patch", json=disabled_state)
+        ret_val, response = self._make_rest_call(
+            endpoint, action_result, method="patch", json=disabled_state
+        )
 
         if phantom.is_fail(ret_val):
             return action_result.get_status()
@@ -461,7 +544,9 @@ class F5BigipLtmConnector(BaseConnector):
             return action_result.get_status()
 
         if any(verified_response.get(key) != value for key, value in disabled_state.items()):
-            return action_result.set_status(phantom.APP_ERROR, "F5 did not place the node in Forced Offline state")
+            return action_result.set_status(
+                phantom.APP_ERROR, "F5 did not place the node in Forced Offline state"
+            )
 
         # Add the response into the data section
         action_result.add_data(response)
@@ -477,7 +562,9 @@ class F5BigipLtmConnector(BaseConnector):
 
         action_result = self.add_action_result(ActionResult(dict(param)))
 
-        node_name = self._handle_py_ver_compat_for_input_str(self._python_version, param["node_name"])
+        node_name = self._handle_py_ver_compat_for_input_str(
+            self._python_version, param["node_name"]
+        )
         param["session"] = "user-enabled"
         paths = self._quote_path_components(action_result, node=node_name)
         if paths is None:
@@ -486,7 +573,9 @@ class F5BigipLtmConnector(BaseConnector):
         enabled_state = {"session": "user-enabled", "state": "user-up"}
 
         # make rest call
-        ret_val, response = self._make_rest_call(endpoint, action_result, method="patch", json=enabled_state)
+        ret_val, response = self._make_rest_call(
+            endpoint, action_result, method="patch", json=enabled_state
+        )
 
         if phantom.is_fail(ret_val):
             return action_result.get_status()
@@ -497,7 +586,9 @@ class F5BigipLtmConnector(BaseConnector):
             return action_result.get_status()
 
         if any(verified_response.get(key) != value for key, value in enabled_state.items()):
-            return action_result.set_status(phantom.APP_ERROR, "F5 did not return the node to the Enabled state")
+            return action_result.set_status(
+                phantom.APP_ERROR, "F5 did not return the node to the Enabled state"
+            )
 
         # Add the response into the data section
         action_result.add_data(response)
@@ -513,13 +604,17 @@ class F5BigipLtmConnector(BaseConnector):
 
         action_result = self.add_action_result(ActionResult(dict(param)))
 
-        node_name = self._handle_py_ver_compat_for_input_str(self._python_version, param["node_name"])
+        node_name = self._handle_py_ver_compat_for_input_str(
+            self._python_version, param["node_name"]
+        )
 
         # make rest call
         paths = self._quote_path_components(action_result, node=node_name)
         if paths is None:
             return action_result.get_status()
-        ret_val, response = self._make_rest_call(f"/mgmt/tm/ltm/node/{paths['node']}", action_result)
+        ret_val, response = self._make_rest_call(
+            f"/mgmt/tm/ltm/node/{paths['node']}", action_result
+        )
 
         if phantom.is_fail(ret_val):
             return action_result.get_status()
@@ -540,9 +635,15 @@ class F5BigipLtmConnector(BaseConnector):
 
         try:
             if max_results is not None and int(max_results) <= 0:
-                return action_result.set_status(phantom.APP_ERROR, "Please provide a non-zero positive integer in 'max results' parameter")
+                return action_result.set_status(
+                    phantom.APP_ERROR,
+                    "Please provide a non-zero positive integer in 'max results' parameter",
+                )
         except:
-            return action_result.set_status(phantom.APP_ERROR, "Please provide a non-zero positive integer in 'max results' parameter")
+            return action_result.set_status(
+                phantom.APP_ERROR,
+                "Please provide a non-zero positive integer in 'max results' parameter",
+            )
 
         response = self._paginator("/mgmt/tm/ltm/node", action_result, limit=max_results)
 
@@ -571,9 +672,15 @@ class F5BigipLtmConnector(BaseConnector):
 
         try:
             if max_results is not None and int(max_results) <= 0:
-                return action_result.set_status(phantom.APP_ERROR, "Please provide a non-zero positive integer in 'max results' parameter")
+                return action_result.set_status(
+                    phantom.APP_ERROR,
+                    "Please provide a non-zero positive integer in 'max results' parameter",
+                )
         except:
-            return action_result.set_status(phantom.APP_ERROR, "Please provide a non-zero positive integer in 'max results' parameter")
+            return action_result.set_status(
+                phantom.APP_ERROR,
+                "Please provide a non-zero positive integer in 'max results' parameter",
+            )
 
         response = self._paginator("/mgmt/tm/ltm/pool", action_result, limit=max_results)
 
@@ -593,9 +700,15 @@ class F5BigipLtmConnector(BaseConnector):
 
         action_result = self.add_action_result(ActionResult(dict(param)))
 
-        pool_name = self._handle_py_ver_compat_for_input_str(self._python_version, param["pool_name"]).replace("\\", "\\\\").replace('"', '\\"')
+        pool_name = (
+            self._handle_py_ver_compat_for_input_str(self._python_version, param["pool_name"])
+            .replace("\\", "\\\\")
+            .replace('"', '\\"')
+        )
         partition_name = (
-            self._handle_py_ver_compat_for_input_str(self._python_version, param["partition_name"]).replace("\\", "\\\\").replace('"', '\\"')
+            self._handle_py_ver_compat_for_input_str(self._python_version, param["partition_name"])
+            .replace("\\", "\\\\")
+            .replace('"', '\\"')
         )
         pool_description = param.get("pool_description")
 
@@ -604,7 +717,9 @@ class F5BigipLtmConnector(BaseConnector):
             # " --> \\\" which gets represented as \\\\\\\" in the Python string
             # \ --> \\\\ which gets represented as \\\\\\\\ in the Python string
             pool_description = (
-                self._handle_py_ver_compat_for_input_str(self._python_version, param.get("pool_description"))
+                self._handle_py_ver_compat_for_input_str(
+                    self._python_version, param.get("pool_description")
+                )
                 .replace("\\", "\\\\\\\\")
                 .replace('"', '\\\\\\"')
             )
@@ -612,7 +727,9 @@ class F5BigipLtmConnector(BaseConnector):
         else:
             json_str = f'{{"name": "{pool_name}", "partition": "{partition_name}"}}'
         # make rest call
-        ret_val, response = self._make_rest_call("/mgmt/tm/ltm/pool", action_result, method="post", data=json_str)
+        ret_val, response = self._make_rest_call(
+            "/mgmt/tm/ltm/pool", action_result, method="post", data=json_str
+        )
         if phantom.is_fail(ret_val):
             return action_result.get_status()
         action_result.add_data(response)
@@ -629,13 +746,17 @@ class F5BigipLtmConnector(BaseConnector):
 
         action_result = self.add_action_result(ActionResult(dict(param)))
 
-        pool_name = self._handle_py_ver_compat_for_input_str(self._python_version, param["pool_name"])
+        pool_name = self._handle_py_ver_compat_for_input_str(
+            self._python_version, param["pool_name"]
+        )
 
         # make rest call
         paths = self._quote_path_components(action_result, pool=pool_name)
         if paths is None:
             return action_result.get_status()
-        ret_val, response = self._make_rest_call(f"/mgmt/tm/ltm/pool/{paths['pool']}", action_result, method="delete")
+        ret_val, response = self._make_rest_call(
+            f"/mgmt/tm/ltm/pool/{paths['pool']}", action_result, method="delete"
+        )
 
         if phantom.is_fail(ret_val):
             return action_result.get_status()
@@ -652,20 +773,34 @@ class F5BigipLtmConnector(BaseConnector):
 
         action_result = self.add_action_result(ActionResult(dict(param)))
 
-        pool_name = self._handle_py_ver_compat_for_input_str(self._python_version, param["pool_name"])
-        partition_name = self._handle_py_ver_compat_for_input_str(self._python_version, param["partition_name"])
+        pool_name = self._handle_py_ver_compat_for_input_str(
+            self._python_version, param["pool_name"]
+        )
+        partition_name = self._handle_py_ver_compat_for_input_str(
+            self._python_version, param["partition_name"]
+        )
         max_results = param.get("max_results")
 
         try:
             if max_results is not None and int(max_results) <= 0:
-                return action_result.set_status(phantom.APP_ERROR, "Please provide a non-zero positive integer in 'max results' parameter")
+                return action_result.set_status(
+                    phantom.APP_ERROR,
+                    "Please provide a non-zero positive integer in 'max results' parameter",
+                )
         except:
-            return action_result.set_status(phantom.APP_ERROR, "Please provide a non-zero positive integer in 'max results' parameter")
+            return action_result.set_status(
+                phantom.APP_ERROR,
+                "Please provide a non-zero positive integer in 'max results' parameter",
+            )
 
         paths = self._quote_path_components(action_result, partition=partition_name, pool=pool_name)
         if paths is None:
             return action_result.get_status()
-        response = self._paginator(f"/mgmt/tm/ltm/pool/~{paths['partition']}~{paths['pool']}/members", action_result, limit=max_results)
+        response = self._paginator(
+            f"/mgmt/tm/ltm/pool/~{paths['partition']}~{paths['pool']}/members",
+            action_result,
+            limit=max_results,
+        )
 
         if response is None:
             return action_result.get_status()
@@ -688,13 +823,17 @@ class F5BigipLtmConnector(BaseConnector):
 
         action_result = self.add_action_result(ActionResult(dict(param)))
 
-        node_name = self._handle_py_ver_compat_for_input_str(self._python_version, param["node_name"])
+        node_name = self._handle_py_ver_compat_for_input_str(
+            self._python_version, param["node_name"]
+        )
 
         # make rest call
         paths = self._quote_path_components(action_result, node=node_name)
         if paths is None:
             return action_result.get_status()
-        ret_val, response = self._make_rest_call(f"/mgmt/tm/ltm/node/{paths['node']}/stats", action_result)
+        ret_val, response = self._make_rest_call(
+            f"/mgmt/tm/ltm/node/{paths['node']}/stats", action_result
+        )
 
         if phantom.is_fail(ret_val):
             return action_result.get_status()
@@ -778,12 +917,21 @@ class F5BigipLtmConnector(BaseConnector):
         try:
             self._python_version = int(sys.version_info[0])
         except:
-            return self.set_status(phantom.APP_ERROR, "Error occurred while getting the Phantom server's Python major version.")
+            return self.set_status(
+                phantom.APP_ERROR,
+                "Error occurred while getting the Phantom server's Python major version.",
+            )
 
-        self._base_url = self._handle_py_ver_compat_for_input_str(self._python_version, config["base_url"])
+        self._base_url = self._handle_py_ver_compat_for_input_str(
+            self._python_version, config["base_url"]
+        )
 
-        config["username"] = self._handle_py_ver_compat_for_input_str(self._python_version, config["username"])
-        config["password"] = self._handle_py_ver_compat_for_input_str(self._python_version, config["password"])
+        config["username"] = self._handle_py_ver_compat_for_input_str(
+            self._python_version, config["username"]
+        )
+        config["password"] = self._handle_py_ver_compat_for_input_str(
+            self._python_version, config["password"]
+        )
 
         self._auth = (config["username"], config["password"])
 
@@ -809,7 +957,9 @@ if __name__ == "__main__":
     argparser.add_argument("input_test_json", help="Input Test JSON file")
     argparser.add_argument("-u", "--username", help="username", required=False)
     argparser.add_argument("-p", "--password", help="password", required=False)
-    argparser.add_argument("-v", "--verify", action="store_true", help="verify", required=False, default=False)
+    argparser.add_argument(
+        "-v", "--verify", action="store_true", help="verify", required=False, default=False
+    )
 
     args = argparser.parse_args()
     session_id = None
