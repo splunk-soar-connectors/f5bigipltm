@@ -4,7 +4,7 @@ Publisher: Splunk <br>
 Connector Version: 2.1.5 <br>
 Product Vendor: F5 <br>
 Product Name: Local Traffic Manager <br>
-Minimum Product Version: 6.1.1
+Minimum Product Version: 7.0.0
 
 This app implements investigate and generic actions to integrate with an F5 BIG-IP LTM instance to manage pools and nodes
 
