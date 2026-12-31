@@ -277,7 +277,7 @@ class F5BigipLtmConnector(BaseConnector):
 
         self.save_progress("Querying info about F5 BIG-IP LTM instance to test connectivity")
 
-        ret_val, response = self._make_rest_call(
+        ret_val, _response = self._make_rest_call(
             "/mgmt/tm/ltm", action_result, params=None, headers=None
         )
 
@@ -320,7 +320,7 @@ class F5BigipLtmConnector(BaseConnector):
         )
         if paths is None:
             return action_result.get_status()
-        ret_val, response = self._make_rest_call(
+        ret_val, _response = self._make_rest_call(
             f"/mgmt/tm/ltm/pool/{paths['pool']}/members/{paths['node']}:{paths['port']}",
             action_result,
             method="delete",
@@ -501,7 +501,7 @@ class F5BigipLtmConnector(BaseConnector):
         paths = self._quote_path_components(action_result, node=node_name)
         if paths is None:
             return action_result.get_status()
-        ret_val, response = self._make_rest_call(
+        ret_val, _response = self._make_rest_call(
             f"/mgmt/tm/ltm/node/{paths['node']}", action_result, method="delete"
         )
 
@@ -754,7 +754,7 @@ class F5BigipLtmConnector(BaseConnector):
         paths = self._quote_path_components(action_result, pool=pool_name)
         if paths is None:
             return action_result.get_status()
-        ret_val, response = self._make_rest_call(
+        ret_val, _response = self._make_rest_call(
             f"/mgmt/tm/ltm/pool/{paths['pool']}", action_result, method="delete"
         )
 
