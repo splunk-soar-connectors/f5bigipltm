@@ -83,14 +83,14 @@ class F5BigipLtmConnector(BaseConnector):
             split_lines = error_text.split("\n")
             split_lines = [x.strip() for x in split_lines if x.strip()]
             error_text = "\n".join(split_lines)
-        except:
+        except BaseException:
             error_text = "Cannot parse error details"
 
         message = f"Status Code: {status_code}. Data from server:\n{self._handle_py_ver_compat_for_input_str(self._python_version, error_text)}\n"
 
         try:
             message = message.replace("{", "{{").replace("}", "}}")
-        except:
+        except BaseException:
             message = message.replace("{", "{{").replace("}", "}}")
 
         return RetVal(action_result.set_status(phantom.APP_ERROR, message), None)
@@ -126,7 +126,7 @@ class F5BigipLtmConnector(BaseConnector):
                 # You should process the error returned in the json
                 try:
                     error_msg = r.text.encode("utf-8").replace("{", "{{").replace("}", "}}")
-                except:
+                except BaseException:
                     error_msg = r.text.encode("utf-8").replace("{", "{{").replace("}", "}}")
 
                 error_msg = self._handle_py_ver_compat_for_input_str(
@@ -304,7 +304,7 @@ class F5BigipLtmConnector(BaseConnector):
 
         try:
             int(port)
-        except:
+        except BaseException:
             return action_result.set_status(
                 phantom.APP_ERROR, "Please enter a valid integer in 'port' parameter"
             )
@@ -361,7 +361,7 @@ class F5BigipLtmConnector(BaseConnector):
 
         try:
             int(port)
-        except:
+        except BaseException:
             return action_result.set_status(
                 phantom.APP_ERROR, "Please enter a valid integer in 'port' parameter"
             )
@@ -409,7 +409,7 @@ class F5BigipLtmConnector(BaseConnector):
 
         try:
             ipaddress.ip_address(ip_address_input)
-        except:
+        except BaseException:
             return False
 
         return True
@@ -639,7 +639,7 @@ class F5BigipLtmConnector(BaseConnector):
                     phantom.APP_ERROR,
                     "Please provide a non-zero positive integer in 'max results' parameter",
                 )
-        except:
+        except BaseException:
             return action_result.set_status(
                 phantom.APP_ERROR,
                 "Please provide a non-zero positive integer in 'max results' parameter",
@@ -676,7 +676,7 @@ class F5BigipLtmConnector(BaseConnector):
                     phantom.APP_ERROR,
                     "Please provide a non-zero positive integer in 'max results' parameter",
                 )
-        except:
+        except BaseException:
             return action_result.set_status(
                 phantom.APP_ERROR,
                 "Please provide a non-zero positive integer in 'max results' parameter",
@@ -787,7 +787,7 @@ class F5BigipLtmConnector(BaseConnector):
                     phantom.APP_ERROR,
                     "Please provide a non-zero positive integer in 'max results' parameter",
                 )
-        except:
+        except BaseException:
             return action_result.set_status(
                 phantom.APP_ERROR,
                 "Please provide a non-zero positive integer in 'max results' parameter",
@@ -916,7 +916,7 @@ class F5BigipLtmConnector(BaseConnector):
 
         try:
             self._python_version = int(sys.version_info[0])
-        except:
+        except BaseException:
             return self.set_status(
                 phantom.APP_ERROR,
                 "Error occurred while getting the Phantom server's Python major version.",
